@@ -1,0 +1,7 @@
+.env
+.gitignore
+node_modules/
+server/dist/
+
+node_modules/
+server/dist/
