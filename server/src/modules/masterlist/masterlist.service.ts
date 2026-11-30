@@ -41,7 +41,7 @@ export async function createMasterlistItems(
             i.category_id,
             c.name AS category_name,
             i.unit,
-            i.unit_price,
+            i.price,
             i.quantity,
             i.reorder_level
         FROM inserted i
