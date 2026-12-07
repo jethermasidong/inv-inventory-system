@@ -2,6 +2,13 @@ import type { FastifyInstance } from "fastify";
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import fastifyJwt from "@fastify/jwt";
 import { masterlistRoutes } from "./modules/masterlist/masterlist.routes.js";
+import { authRoutes } from "./modules/auth/auth.routes.js";
+
+declare module 'fastify' {
+    interface FastifyInstance {
+        authenticate(request: FastifyRequest, reply: FastifyReply): Promise<void>;
+    }
+}
 
 declare module '@fastify/jwt' {
     interface FastifyJWT {
@@ -36,7 +43,9 @@ export async function buildApp(): Promise<FastifyInstance> {
         return { hello: 'world', runtime: 'Fastify with Typescript' }
     })
 
+    
     fastify.register(masterlistRoutes);
+    fastify.register(authRoutes);
 
     return fastify;
 }
