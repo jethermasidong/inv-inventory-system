@@ -3,6 +3,7 @@ import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import fastifyJwt from "@fastify/jwt";
 import { masterlistRoutes } from "./modules/masterlist/masterlist.routes.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
+import { requestlogsRoutes } from "./modules/request_logs/request_logs.routes.js";
 
 declare module 'fastify' {
     interface FastifyInstance {
@@ -46,6 +47,7 @@ export async function buildApp(): Promise<FastifyInstance> {
     
     fastify.register(masterlistRoutes);
     fastify.register(authRoutes);
+    fastify.register(requestlogsRoutes);
 
     return fastify;
 }
