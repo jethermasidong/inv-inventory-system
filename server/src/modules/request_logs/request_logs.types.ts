@@ -10,7 +10,7 @@ export interface RequestLogsItems {
 
 export interface CreateRequestLogsItems {
     masterlist_id: number;
-    deparment_id: number;
+    department_id: number;
     movement_type: string;
     quantity: number;
 }

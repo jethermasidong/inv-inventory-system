@@ -22,7 +22,7 @@ export async function getAllRequestLogsItems(): Promise<RequestLogsItems[]> {
 }
 
 
-export async function CreateRequestLogsItems(
+export async function createRequestLogsItems(
     input: CreateRequestLogsItems
 ): Promise<RequestLogsItems> {
     const result = await pool.query<RequestLogsItems>(
@@ -49,7 +49,7 @@ export async function CreateRequestLogsItems(
         JOIN department d ON d.id = r.department_id`,
         [
             input.masterlist_id,
-            input.deparment_id,
+            input.department_id,
             input.movement_type,
             input.quantity ?? 0,
         ]
