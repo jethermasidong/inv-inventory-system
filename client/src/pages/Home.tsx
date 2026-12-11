@@ -45,10 +45,13 @@ export default function Home({ onSuccess }: LoginPageProps) {
                         alt="Logo"
                         className="mx-auto h-15 w-30 object-contain"
                     />
-                    <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+                    <h1 className="text-3xl font-semibold tracking-tight text-black sm:text-4xl">
+                        Inventory System
+                    </h1>
+                    <h1 className="mt-5 text-3xl font-semibold tracking-tight text-gray-600 sm:text-4xl">
                         Sign in
                     </h1>
-                    <p className="mt-1 text-sm text-slate-500">
+                    <p className="mt-1 text-sm text-gray-500 italic">
                         Enter your valid credentials below.
                     </p>
                 </div>
@@ -57,7 +60,7 @@ export default function Home({ onSuccess }: LoginPageProps) {
                 <div>
                   <label
                     htmlFor="email"
-                    className="mb-1.5 block text-xs font-medium text-slate-700"
+                    className="mb-1.5 block text-xs font-medium text-black"
                   >
                     Email
                   </label>
@@ -76,7 +79,7 @@ export default function Home({ onSuccess }: LoginPageProps) {
                 <div>
                   <label
                     htmlFor="password"
-                    className="mb-1.5 block text-xs font-medium text-slate-700"
+                    className="mb-1.5 block text-xs font-medium text-black"
                   >
                     Password
                   </label>
