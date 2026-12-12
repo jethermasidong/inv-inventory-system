@@ -26,7 +26,7 @@ export async function findUserByEmail(
     email: string
 ): Promise<UserRecord | null> {
     const result = await query(
-        `SELECT id, email, password_hash]
+        `SELECT id, email, password_hash
         FROM users
         WHERE LOWER(email) = LOWER($1)
         LIMIT 1`,
