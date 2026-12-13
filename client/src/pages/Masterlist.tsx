@@ -107,7 +107,7 @@ export function MasterlistPage() {
             <h1 className="text-4xl font-extrabold tracking-tight">
               Stocks Masterlist
             </h1>
-            <p className="mt-1 text-sm text-slate-500 italic">
+            <p className="mt-1 text-sm text-gray-500 italic">
               Inventory items, unit pricing, and reorder thresholds.
             </p>
           </div>
