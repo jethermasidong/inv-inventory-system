@@ -5,12 +5,12 @@ export async function getAllMasterlistItems(): Promise<MasterlistItems[]> {
     const result = await pool.query<MasterlistItems>(
         `SELECT 
             m.id,
+            m.item_name,
             m.category_id,
             c.name AS category_name,
             m.unit,
             m.price,
-            m.quantity,
-            m.reorder-level
+            m.quantity
         FROM masterlist m
         JOIN categories c ON c.id = m.category_id
         ORDER BY m.id ASC`
@@ -29,10 +29,9 @@ export async function createMasterlistItems(
             category_id,
             unit,
             price,
-            quantity,
-            reorder_level
+            quantity
             )
-            VALUES ($1, $2, $3, $4, $5, $6)
+            VALUES ($1, $2, $3, $4, $5)
             RETURNING *
         )
         SELECT
@@ -42,8 +41,7 @@ export async function createMasterlistItems(
             c.name AS category_name,
             i.unit,
             i.price,
-            i.quantity,
-            i.reorder_level
+            i.quantity
         FROM inserted i
         JOIN categories c ON c.id = i.category_id`,
         [
@@ -52,7 +50,6 @@ export async function createMasterlistItems(
             input.unit,
             input.price ?? 0,
             input.quantity ?? 0,
-            input.reorder_level ?? 0,
         ]
     );
 

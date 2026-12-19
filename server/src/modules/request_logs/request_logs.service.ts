@@ -14,7 +14,7 @@ export async function getAllRequestLogsItems(): Promise<RequestLogsItems[]> {
             r.quantity
         FROM request_logs r
         JOIN masterlist m ON m.id = r.masterlist_id
-        JOIN department d ON d.id = r.department_id
+        JOIN departments d ON d.id = r.department_id
         ORDER BY r.id ASC`
     );
     
@@ -46,7 +46,7 @@ export async function createRequestLogsItems(
             i.quantity
         FROM inserted i
         JOIN masterlist m ON m.id = r.masterlist_id
-        JOIN department d ON d.id = r.department_id`,
+        JOIN departments d ON d.id = r.department_id`,
         [
             input.masterlist_id,
             input.department_id,
