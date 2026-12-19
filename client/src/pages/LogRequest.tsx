@@ -1,68 +1,27 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { api } from '../api/http';
-
-export interface RequestLogItem {
-  id: number;
-  masterlist_id: number;
-  item_name: string;
-  department_id: number;
-  department_name: string;
-  movement_type: 'IN' | 'OUT' | string;
-  quantity: number;
-  created_at?: string;
-}
-
-export interface CreateRequestLogPayload {
-  masterlist_id: number;
-  department_id: number;
-  movement_type: 'IN' | 'OUT' | string;
-  quantity: number;
-}
-
-interface MasterlistOption {
-  id: number;
-  item_name: string;
-  sku?: string;
-}
-
-interface DepartmentOption {
-  id: number;
-  department_name?: string;
-  name?: string;
-}
+import { fetchMasterlist, type MasterlistItem } from '../api/masterlist.api';
+import {
+  createRequestLog,
+  fetchRequestLogs,
+  type CreateRequestLogPayload,
+  type MovementType,
+  type RequestLog,
+} from '../api/logrequest.api';
 
 const INITIAL_FORM: CreateRequestLogPayload = {
   masterlist_id: 0,
-  department_id: 0,
   movement_type: 'OUT',
   quantity: 1,
 };
 
-function isWrappedList<T>(
-  value: T[] | { items?: T[]; logs?: T[]; data?: T[] }
-): value is { items?: T[]; logs?: T[]; data?: T[] } {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function unwrapList<T>(
-  value: T[] | { items?: T[]; logs?: T[]; data?: T[] }
-): T[] {
-  if (Array.isArray(value)) return value;
-  if (isWrappedList(value)) {
-    return value.items ?? value.logs ?? value.data ?? [];
-  }
-  return [];
-}
-
 export function RequestLogsPage() {
-  const [logs, setLogs] = useState<RequestLogItem[]>([]);
-  const [masterlistOptions, setMasterlistOptions] = useState<MasterlistOption[]>([]);
-  const [departmentOptions, setDepartmentOptions] = useState<DepartmentOption[]>([]);
+  const [logs, setLogs] = useState<RequestLog[]>([]);
+  const [masterlistOptions, setMasterlistOptions] = useState<MasterlistItem[]>([]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
-  const [movementFilter, setMovementFilter] = useState<'ALL' | 'IN' | 'OUT'>('ALL');
+  const [movementFilter, setMovementFilter] = useState<'ALL' | MovementType>('ALL');
 
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState<CreateRequestLogPayload>(INITIAL_FORM);
@@ -73,30 +32,19 @@ export function RequestLogsPage() {
     setLoading(true);
     setError('');
     try {
-      const [logsRes, itemsRes, deptsRes] = await Promise.all([
-        api.get<RequestLogItem[] | { items?: RequestLogItem[]; logs?: RequestLogItem[] }>(
-          '/request-logs'
-        ),
-        api
-          .get<MasterlistOption[] | { items?: MasterlistOption[] }>('/masterlist')
-          .catch(() => ({ data: [] as MasterlistOption[] })),
-        api
-          .get<DepartmentOption[] | { items?: DepartmentOption[] }>('/departments')
-          .catch(() => ({ data: [] as DepartmentOption[] })),
+      const [logsData, itemsData] = await Promise.all([
+        fetchRequestLogs(),
+        fetchMasterlist().catch(() => [] as MasterlistItem[]),
       ]);
 
-      const parsedLogs = unwrapList(logsRes.data);
-      const parsedItems = unwrapList(itemsRes.data);
-      const parsedDepts = unwrapList(deptsRes.data);
-
-      setLogs(parsedLogs);
-      setMasterlistOptions(parsedItems);
-      setDepartmentOptions(parsedDepts);
+      setLogs(logsData);
+      setMasterlistOptions(itemsData);
 
       setForm((prev) => ({
         ...prev,
-        masterlist_id: prev.masterlist_id || parsedItems[0]?.id || 1,
-        department_id: prev.department_id || parsedDepts[0]?.id || 1,
+        masterlist_id: itemsData.some((item) => item.id === prev.masterlist_id)
+          ? prev.masterlist_id
+          : (itemsData[0]?.id ?? 0),
       }));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load request logs');
@@ -112,13 +60,12 @@ export function RequestLogsPage() {
   const visibleLogs = useMemo(() => {
     const q = search.trim().toLowerCase();
     return logs.filter((entry) => {
-      const typeUpper = entry.movement_type.toUpperCase();
+      const typeUpper = (entry.movement_type ?? '').toUpperCase();
       if (movementFilter !== 'ALL' && typeUpper !== movementFilter) return false;
       if (!q) return true;
       return (
-        entry.item_name.toLowerCase().includes(q) ||
-        entry.department_name.toLowerCase().includes(q) ||
-        entry.movement_type.toLowerCase().includes(q)
+        (entry.item_name ?? '').toLowerCase().includes(q) ||
+        typeUpper.toLowerCase().includes(q)
       );
     });
   }, [logs, search, movementFilter]);
@@ -126,45 +73,68 @@ export function RequestLogsPage() {
   const totalOutQty = useMemo(
     () =>
       logs
-        .filter((entry) => entry.movement_type.toUpperCase() === 'OUT')
-        .reduce((sum, entry) => sum + Number(entry.quantity), 0),
+        .filter((entry) => (entry.movement_type ?? '').toUpperCase() === 'OUT')
+        .reduce((sum, entry) => sum + Number(entry.quantity || 0), 0),
     [logs]
   );
 
   const totalInQty = useMemo(
     () =>
       logs
-        .filter((entry) => entry.movement_type.toUpperCase() === 'IN')
-        .reduce((sum, entry) => sum + Number(entry.quantity), 0),
+        .filter((entry) => (entry.movement_type ?? '').toUpperCase() === 'IN')
+        .reduce((sum, entry) => sum + Number(entry.quantity || 0), 0),
     [logs]
   );
+
+  function openModal() {
+    setForm((prev) => ({
+      ...prev,
+      masterlist_id: masterlistOptions.some((item) => item.id === prev.masterlist_id)
+        ? prev.masterlist_id
+        : (masterlistOptions[0]?.id ?? 0),
+    }));
+    setFormError('');
+    setShowModal(true);
+  }
 
   async function handleCreateLog(e: FormEvent) {
     e.preventDefault();
     setFormError('');
-    setSubmitting(true);
 
+    const payload: CreateRequestLogPayload = {
+      masterlist_id: Number(form.masterlist_id),
+      movement_type: form.movement_type,
+      quantity: Number(form.quantity),
+    };
+
+    if (!payload.masterlist_id || payload.quantity < 1) {
+      setFormError('Select an item and enter a valid quantity.');
+      return;
+    }
+
+    setSubmitting(true);
     try {
-      const payload: CreateRequestLogPayload = {
-        masterlist_id: Number(form.masterlist_id),
-        department_id: Number(form.department_id),
-        movement_type: form.movement_type,
-        quantity: Number(form.quantity),
+      const created = await createRequestLog(payload);
+      const selectedItem = masterlistOptions.find(
+        (item) => item.id === payload.masterlist_id
+      );
+
+      const normalized: RequestLog = {
+        ...created,
+        masterlist_id: created.masterlist_id ?? payload.masterlist_id,
+        movement_type: created.movement_type ?? payload.movement_type,
+        quantity: Number(created.quantity ?? payload.quantity),
+        item_name:
+          created.item_name ||
+          selectedItem?.item_name ||
+          `Item #${payload.masterlist_id}`,
       };
 
-      const { data } = await api.post<
-        RequestLogItem | { item?: RequestLogItem; log?: RequestLogItem }
-      >('/request-logs', payload);
-
-      const created: RequestLogItem =
-        typeof data === 'object' && data !== null && 'item' in data && data.item
-          ? data.item
-          : typeof data === 'object' && data !== null && 'log' in data && data.log
-            ? data.log
-            : (data as RequestLogItem);
-
-      setLogs((prev) => [created, ...prev]);
-      setForm((prev) => ({ ...INITIAL_FORM, masterlist_id: prev.masterlist_id, department_id: prev.department_id }));
+      setLogs((prev) => [normalized, ...prev]);
+      setForm((prev) => ({
+        ...INITIAL_FORM,
+        masterlist_id: prev.masterlist_id,
+      }));
       setShowModal(false);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Unable to save request log');
@@ -178,20 +148,15 @@ export function RequestLogsPage() {
       <div className="mx-auto max-w-6xl px-6 py-16">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-4xl font-extrabold tracking-tight">
-              Request Log
-            </h1>
+            <h1 className="text-4xl font-extrabold tracking-tight">Request Log</h1>
             <p className="mt-1 text-sm text-gray-500 italic">
-              Track stock issuances and returns across departments.
+              Track stock issuances and returns.
             </p>
           </div>
           <button
             type="button"
-            onClick={() => {
-              setFormError('');
-              setShowModal(true);
-            }}
-            className="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white hover:text-black border border-black"
+            onClick={openModal}
+            className="rounded-lg border border-black bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white hover:text-black"
           >
             + New Request Log
           </button>
@@ -200,19 +165,17 @@ export function RequestLogsPage() {
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
           <div className="rounded-xl border border-slate-200 bg-white p-4">
             <p className="text-xs font-medium text-gray-700">TOTAL REQUESTS</p>
-            <p className="mt-1 font-mono text-4xl tabular-nums">
-              {logs.length}
-            </p>
+            <p className="mt-1 font-mono text-4xl tabular-nums">{logs.length}</p>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-4">
             <p className="text-xs font-medium text-gray-700">STOCK ISSUED (OUT)</p>
-            <p className="mt-1 font-mono text-4xl tabular-nums text-red-700">
+            <p className="mt-1 font-mono text-4xl text-red-700 tabular-nums">
               {totalOutQty}
             </p>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-4">
             <p className="text-xs font-medium text-gray-700">STOCK RETURNED (IN)</p>
-            <p className="mt-1 font-mono text-4xl tabular-nums text-green-700">
+            <p className="mt-1 font-mono text-4xl text-green-700 tabular-nums">
               {totalInQty}
             </p>
           </div>
@@ -223,7 +186,7 @@ export function RequestLogsPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search item name or department..."
+            placeholder="Search item name or movement..."
             className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-slate-900 sm:max-w-sm"
           />
 
@@ -255,10 +218,9 @@ export function RequestLogsPage() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium uppercase tracking-wider text-slate-500">
+                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium tracking-wider text-slate-500 uppercase">
                   <th className="px-4 py-3">Log ID</th>
                   <th className="px-4 py-3">Item</th>
-                  <th className="px-4 py-3">Department</th>
                   <th className="px-4 py-3">Movement</th>
                   <th className="px-4 py-3 text-right">Quantity</th>
                 </tr>
@@ -266,37 +228,26 @@ export function RequestLogsPage() {
               <tbody className="divide-y divide-slate-100">
                 {loading ? (
                   <tr>
-                    <td
-                      colSpan={5}
-                      className="px-4 py-10 text-center text-slate-500"
-                    >
+                    <td colSpan={4} className="px-4 py-10 text-center text-slate-500">
                       Loading request logs...
                     </td>
                   </tr>
                 ) : visibleLogs.length === 0 ? (
                   <tr>
-                    <td
-                      colSpan={5}
-                      className="px-4 py-10 text-center text-slate-500"
-                    >
+                    <td colSpan={4} className="px-4 py-10 text-center text-slate-500">
                       No request logs found.
                     </td>
                   </tr>
                 ) : (
                   visibleLogs.map((entry) => {
-                    const isOut = entry.movement_type.toUpperCase() === 'OUT';
+                    const isOut = (entry.movement_type ?? '').toUpperCase() === 'OUT';
 
                     return (
                       <tr key={entry.id} className="hover:bg-slate-50">
                         <td className="px-4 py-3 font-mono text-xs text-slate-500">
                           #{entry.id}
                         </td>
-                        <td className="px-4 py-3 font-medium">
-                          {entry.item_name}
-                        </td>
-                        <td className="px-4 py-3 text-slate-600">
-                          {entry.department_name}
-                        </td>
+                        <td className="px-4 py-3 font-medium">{entry.item_name}</td>
                         <td className="px-4 py-3">
                           <span
                             className={`inline-flex rounded-full border px-2.5 py-0.5 font-mono text-xs font-medium ${
@@ -308,7 +259,7 @@ export function RequestLogsPage() {
                             {entry.movement_type}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-right font-mono tabular-nums font-medium">
+                        <td className="px-4 py-3 text-right font-mono font-medium tabular-nums">
                           {entry.quantity}
                         </td>
                       </tr>
@@ -360,41 +311,9 @@ export function RequestLogsPage() {
                     type="number"
                     min={1}
                     required
-                    value={form.masterlist_id}
+                    value={form.masterlist_id || ''}
                     onChange={(e) =>
                       setForm({ ...form, masterlist_id: Number(e.target.value) })
-                    }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm tabular-nums outline-none focus:border-slate-900"
-                  />
-                )}
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
-                  Department
-                </label>
-                {departmentOptions.length > 0 ? (
-                  <select
-                    value={form.department_id}
-                    onChange={(e) =>
-                      setForm({ ...form, department_id: Number(e.target.value) })
-                    }
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-900"
-                  >
-                    {departmentOptions.map((dept) => (
-                      <option key={dept.id} value={dept.id}>
-                        {dept.department_name ?? dept.name ?? `Department #${dept.id}`}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <input
-                    type="number"
-                    min={1}
-                    required
-                    value={form.department_id}
-                    onChange={(e) =>
-                      setForm({ ...form, department_id: Number(e.target.value) })
                     }
                     className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm tabular-nums outline-none focus:border-slate-900"
                   />
@@ -409,7 +328,7 @@ export function RequestLogsPage() {
                   <select
                     value={form.movement_type}
                     onChange={(e) =>
-                      setForm({ ...form, movement_type: e.target.value })
+                      setForm({ ...form, movement_type: e.target.value as MovementType })
                     }
                     className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm outline-none focus:border-slate-900"
                   >

@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { loginRequest } from '../api/auth.api';
 import { setToken } from '../api/http';
+import { useNavigate } from 'react-router-dom';
+
 import type { AuthUser } from '../types/auth.types';
 
 interface LoginPageProps {
@@ -8,6 +10,7 @@ interface LoginPageProps {
 }
 
 export default function Home({ onSuccess }: LoginPageProps) {
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -25,6 +28,7 @@ export default function Home({ onSuccess }: LoginPageProps) {
       setSignedInUser(res.user);
       setPassword('');
       onSuccess?.(res.user);
+      navigate('/request-log')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to sign in');
     } finally {
