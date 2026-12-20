@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { fetchDepartments, type Department } from '../api/departments.api';
 import { fetchMasterlist, type MasterlistItem } from '../api/masterlist.api';
 import {
   createRequestLog,
@@ -12,11 +13,13 @@ const INITIAL_FORM: CreateRequestLogPayload = {
   masterlist_id: 0,
   movement_type: 'OUT',
   quantity: 1,
+  department_id: 0,
 };
 
 export function RequestLogsPage() {
   const [logs, setLogs] = useState<RequestLog[]>([]);
   const [masterlistOptions, setMasterlistOptions] = useState<MasterlistItem[]>([]);
+  const [departmentOptions, setDepartmentOptions] = useState<Department[]>([]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -32,19 +35,24 @@ export function RequestLogsPage() {
     setLoading(true);
     setError('');
     try {
-      const [logsData, itemsData] = await Promise.all([
+      const [logsData, itemsData, deptsData] = await Promise.all([
         fetchRequestLogs(),
         fetchMasterlist().catch(() => [] as MasterlistItem[]),
+        fetchDepartments().catch(() => [] as Department[]),
       ]);
 
       setLogs(logsData);
       setMasterlistOptions(itemsData);
+      setDepartmentOptions(deptsData);
 
       setForm((prev) => ({
         ...prev,
         masterlist_id: itemsData.some((item) => item.id === prev.masterlist_id)
           ? prev.masterlist_id
           : (itemsData[0]?.id ?? 0),
+        department_id: deptsData.some((dept) => dept.id === prev.department_id)
+          ? prev.department_id
+          : (deptsData[0]?.id ?? 0),
       }));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load request logs');
@@ -65,6 +73,7 @@ export function RequestLogsPage() {
       if (!q) return true;
       return (
         (entry.item_name ?? '').toLowerCase().includes(q) ||
+        (entry.department_name ?? '').toLowerCase().includes(q) ||
         typeUpper.toLowerCase().includes(q)
       );
     });
@@ -92,6 +101,9 @@ export function RequestLogsPage() {
       masterlist_id: masterlistOptions.some((item) => item.id === prev.masterlist_id)
         ? prev.masterlist_id
         : (masterlistOptions[0]?.id ?? 0),
+      department_id: departmentOptions.some((dept) => dept.id === prev.department_id)
+        ? prev.department_id
+        : (departmentOptions[0]?.id ?? 0),
     }));
     setFormError('');
     setShowModal(true);
@@ -103,12 +115,13 @@ export function RequestLogsPage() {
 
     const payload: CreateRequestLogPayload = {
       masterlist_id: Number(form.masterlist_id),
+      department_id: Number(form.department_id),
       movement_type: form.movement_type,
       quantity: Number(form.quantity),
     };
 
-    if (!payload.masterlist_id || payload.quantity < 1) {
-      setFormError('Select an item and enter a valid quantity.');
+    if (!payload.masterlist_id || !payload.department_id || payload.quantity < 1) {
+      setFormError('Select an item, department, and valid quantity.');
       return;
     }
 
@@ -118,22 +131,31 @@ export function RequestLogsPage() {
       const selectedItem = masterlistOptions.find(
         (item) => item.id === payload.masterlist_id
       );
+      const selectedDept = departmentOptions.find(
+        (dept) => dept.id === payload.department_id
+      );
 
       const normalized: RequestLog = {
         ...created,
         masterlist_id: created.masterlist_id ?? payload.masterlist_id,
+        department_id: created.department_id ?? payload.department_id,
         movement_type: created.movement_type ?? payload.movement_type,
         quantity: Number(created.quantity ?? payload.quantity),
         item_name:
           created.item_name ||
           selectedItem?.item_name ||
           `Item #${payload.masterlist_id}`,
+        department_name:
+          created.department_name ||
+          selectedDept?.name ||
+          `Department #${payload.department_id}`,
       };
 
       setLogs((prev) => [normalized, ...prev]);
       setForm((prev) => ({
         ...INITIAL_FORM,
         masterlist_id: prev.masterlist_id,
+        department_id: prev.department_id,
       }));
       setShowModal(false);
     } catch (err) {
@@ -150,7 +172,7 @@ export function RequestLogsPage() {
           <div>
             <h1 className="text-4xl font-extrabold tracking-tight">Request Log</h1>
             <p className="mt-1 text-sm text-gray-500 italic">
-              Track stock issuances and returns.
+              Track stock issuances and returns across departments.
             </p>
           </div>
           <button
@@ -186,7 +208,7 @@ export function RequestLogsPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search item name or movement..."
+            placeholder="Search item name, department, or movement..."
             className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-slate-900 sm:max-w-sm"
           />
 
@@ -221,6 +243,7 @@ export function RequestLogsPage() {
                 <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium tracking-wider text-slate-500 uppercase">
                   <th className="px-4 py-3">Log ID</th>
                   <th className="px-4 py-3">Item</th>
+                  <th className="px-4 py-3">Department</th>
                   <th className="px-4 py-3">Movement</th>
                   <th className="px-4 py-3 text-right">Quantity</th>
                 </tr>
@@ -228,13 +251,13 @@ export function RequestLogsPage() {
               <tbody className="divide-y divide-slate-100">
                 {loading ? (
                   <tr>
-                    <td colSpan={4} className="px-4 py-10 text-center text-slate-500">
+                    <td colSpan={5} className="px-4 py-10 text-center text-slate-500">
                       Loading request logs...
                     </td>
                   </tr>
                 ) : visibleLogs.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-4 py-10 text-center text-slate-500">
+                    <td colSpan={5} className="px-4 py-10 text-center text-slate-500">
                       No request logs found.
                     </td>
                   </tr>
@@ -248,6 +271,9 @@ export function RequestLogsPage() {
                           #{entry.id}
                         </td>
                         <td className="px-4 py-3 font-medium">{entry.item_name}</td>
+                        <td className="px-4 py-3 text-slate-600">
+                          {entry.department_name || `Department #${entry.department_id}`}
+                        </td>
                         <td className="px-4 py-3">
                           <span
                             className={`inline-flex rounded-full border px-2.5 py-0.5 font-mono text-xs font-medium ${
@@ -314,6 +340,38 @@ export function RequestLogsPage() {
                     value={form.masterlist_id || ''}
                     onChange={(e) =>
                       setForm({ ...form, masterlist_id: Number(e.target.value) })
+                    }
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm tabular-nums outline-none focus:border-slate-900"
+                  />
+                )}
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">
+                  Department
+                </label>
+                {departmentOptions.length > 0 ? (
+                  <select
+                    value={form.department_id}
+                    onChange={(e) =>
+                      setForm({ ...form, department_id: Number(e.target.value) })
+                    }
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-900"
+                  >
+                    {departmentOptions.map((dept) => (
+                      <option key={dept.id} value={dept.id}>
+                        {dept.name ?? dept.name ?? `Department #${dept.id}`}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    type="number"
+                    min={1}
+                    required
+                    value={form.department_id || ''}
+                    onChange={(e) =>
+                      setForm({ ...form, department_id: Number(e.target.value) })
                     }
                     className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm tabular-nums outline-none focus:border-slate-900"
                   />
