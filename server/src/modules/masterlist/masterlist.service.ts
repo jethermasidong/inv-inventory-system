@@ -10,7 +10,8 @@ export async function getAllMasterlistItems(): Promise<MasterlistItems[]> {
             c.name AS category_name,
             m.unit,
             m.price,
-            m.quantity
+            m.quantity,
+            m.reorder_level
         FROM masterlist m
         JOIN categories c ON c.id = m.category_id
         ORDER BY m.id ASC`
