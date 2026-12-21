@@ -45,7 +45,6 @@ export async function createMasterlistItemHandler(
       quantity,
       reorder_level,
     });
-    
     return reply.status(201).send({ data: created });
   } catch (error) {
     request.log.error(error);
