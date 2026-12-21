@@ -2,7 +2,7 @@ import { api } from './http';
 
 export interface Department {
   id: number;
-  department_name: string;
+  name: string;
   created_at?: string;
 }
 

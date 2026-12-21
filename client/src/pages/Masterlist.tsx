@@ -1,17 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { api } from '../api/http';
-
-export interface MasterlistItem {
-  id: number;
-  sku?: string;
-  item_name: string;
-  category_id: number;
-  category_name?: string;
-  unit: string;
-  unit_price: number;
-  quantity: number;
-  reorder_level: number;
-}
+import { Sidebar } from '../components/Sidebar';
+import type { MasterlistItem } from '../data/masterlist';
 
 const EMPTY_FORM = {
   sku: '',
@@ -101,6 +91,7 @@ export function MasterlistPage() {
 
   return (
     <div className="min-h-screen bg-white text-black">
+      <Sidebar />
       <div className="mx-auto max-w-6xl px-6 py-16">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>

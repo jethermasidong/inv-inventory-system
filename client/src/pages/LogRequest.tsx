@@ -8,6 +8,7 @@ import {
   type MovementType,
   type RequestLog,
 } from '../api/logrequest.api';
+import { Sidebar } from '../components/Sidebar';
 
 const INITIAL_FORM: CreateRequestLogPayload = {
   masterlist_id: 0,
@@ -167,6 +168,7 @@ export function RequestLogsPage() {
 
   return (
     <div className="min-h-screen bg-white text-black">
+      <Sidebar />
       <div className="mx-auto max-w-6xl px-6 py-16">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
