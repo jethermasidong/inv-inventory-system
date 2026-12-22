@@ -1,5 +1,6 @@
 import { api } from './http';
 import type { Department, CreateDepartmentPayload } from '../data/departments';
+export type { Department };
 
 type DepartmentListResponse =
   | Department[]

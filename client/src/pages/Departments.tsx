@@ -5,6 +5,7 @@ import {
   type Department,
 } from '../api/departments.api';
 import { Sidebar } from '../components/Sidebar';
+import { StatusIndicator, type AsyncStatus } from '../components/Loading';
 
 export function DepartmentsPage() {
   const [departments, setDepartments] = useState<Department[]>([]);
@@ -12,6 +13,12 @@ export function DepartmentsPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [status, setStatus] = useState<AsyncStatus>('idle');
+  const [statusMessage, setStatusMessage] = useState({
+    loading: 'Saving...',
+    success: 'Saved',
+    error: 'Failed',
+  });
 
   async function loadDepartments() {
     setLoading(true);
@@ -35,12 +42,22 @@ export function DepartmentsPage() {
     if (!name.trim()) return;
     setSubmitting(true);
     setError('');
+    setStatusMessage({
+      loading: 'Adding Department...',
+      success: 'Department Added',
+      error: 'Failed to add department',
+    });
+    setStatus('loading');
+
     try {
       const created = await createDepartment({ name: name.trim() });
       setDepartments((prev) => [...prev, created]);
       setName('');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create department');
+      const message = err instanceof Error ? err.message : 'Failed to create department';
+      setError(message);
+      setStatusMessage((prev) => ({ ...prev, error: message }));
+      setStatus('error');
     } finally {
       setSubmitting(false);
     }
@@ -48,6 +65,13 @@ export function DepartmentsPage() {
 
   return (
     <div className="min-h-screen bg-white text-black">
+      <StatusIndicator
+        status={status}
+        loadingText={statusMessage.loading}
+        successText={statusMessage.success}
+        errorText={statusMessage.error}
+        onDismiss={() => setStatus('idle')}
+      />
       <Sidebar />
       <div className="mx-auto max-w-4xl px-6 py-16">
         <h1 className="text-4xl font-extrabold tracking-tight">Departments</h1>

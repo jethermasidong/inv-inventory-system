@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { api } from '../api/http';
 import { Sidebar } from '../components/Sidebar';
-import type { MasterlistItem } from '../data/masterlist'; 
+import type { MasterlistItem } from '../data/masterlist';
 import type { CategoryOption } from '../data/categories';
-
+import { StatusIndicator, type AsyncStatus } from '../components/Loading';
 
 const EMPTY_FORM = {
   item_name: '',
@@ -26,6 +26,13 @@ export function MasterlistPage() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
   const [categories, setCategories] = useState<CategoryOption[]>([]);
+
+  const [status, setStatus] = useState<AsyncStatus>('idle');
+  const [statusMessage, setStatusMessage] = useState({
+    loading: 'Saving...',
+    success: 'Saved',
+    error: 'Failed',
+  });
 
   async function loadMasterlist() {
     setLoading(true);
@@ -92,52 +99,69 @@ export function MasterlistPage() {
     [items]
   );
 
-    async function handleAddItem(e: FormEvent) {
-        e.preventDefault();
-        setFormError('');
+  async function handleAddItem(e: FormEvent) {
+    e.preventDefault();
+    setFormError('');
+    setStatusMessage({
+      loading: 'Adding Item...',
+      success: 'Item Added',
+      error: 'Failed to add item',
+    });
+    setStatus('loading');
 
-        const categoryId = Number(form.category_id);
-        if (!Number.isInteger(categoryId) || categoryId <= 0) {
-          setFormError('Please select a valid category.');
-          return;
-        } 
-        setSaving(true);
-        try {
-          const payload = {
-            ...form,
-            category_id: categoryId,
-            price: Number(form.price),
-            quantity: Number(form.quantity),
-            reorder_level: Number(form.reorder_level),
-          };
-            const { data } = await api.post<
-            MasterlistItem | { item: MasterlistItem; data?: MasterlistItem }
-            >('/masterlist', payload);
-
-            const created: MasterlistItem =
-              typeof data === 'object' && data !== null
-                ? ('data' in data && data.data
-                    ? data.data
-                    : 'item' in data && data.item
-                      ? data.item
-                      : (data as MasterlistItem))
-                : (data as MasterlistItem);
-
-            setItems((prev) => [created, ...prev]);
-            setForm({
-              ...EMPTY_FORM,
-              category_id: categories[0]?.id ?? 1,
-            });
-            setShowModal(false);
-        } catch (err) {
-            setFormError(err instanceof Error ? err.message : 'Unable to save item');
-        } finally {
-            setSaving(false);
-        }
+    const categoryId = Number(form.category_id);
+    if (!Number.isInteger(categoryId) || categoryId <= 0) {
+      setFormError('Please select a valid category.');
+      return;
     }
+    setSaving(true);
+    try {
+      const payload = {
+        ...form,
+        category_id: categoryId,
+        price: Number(form.price),
+        quantity: Number(form.quantity),
+        reorder_level: Number(form.reorder_level),
+      };
+      const { data } = await api.post<
+        MasterlistItem | { item: MasterlistItem; data?: MasterlistItem }
+      >('/masterlist', payload);
+
+      const created: MasterlistItem =
+        typeof data === 'object' && data !== null
+          ? ('data' in data && data.data
+            ? data.data
+            : 'item' in data && data.item
+              ? data.item
+              : (data as MasterlistItem))
+          : (data as MasterlistItem);
+
+      setItems((prev) => [created, ...prev]);
+      setForm({
+        ...EMPTY_FORM,
+        category_id: categories[0]?.id ?? 1,
+      });
+      setShowModal(false);
+      setStatus('success');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unable to save item';
+      setError(message);
+      setStatusMessage((prev) => ({ ...prev, error: message }));
+      setStatus('error');
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <div className="min-h-screen bg-white text-black">
+      <StatusIndicator
+        status={status}
+        loadingText={statusMessage.loading}
+        successText={statusMessage.success}
+        errorText={statusMessage.error}
+        onDismiss={() => setStatus('idle')}
+      />
       <Sidebar />
       <div className="mx-auto max-w-6xl px-6 py-16">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -277,11 +301,10 @@ export function MasterlistPage() {
                         </td>
                         <td className="px-4 py-3">
                           <span
-                            className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium ${
-                              isLow
-                                ? 'border-amber-200 bg-amber-50 text-amber-700'
-                                : 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                            }`}
+                            className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium ${isLow
+                              ? 'border-amber-200 bg-amber-50 text-amber-700'
+                              : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                              }`}
                           >
                             {isLow ? 'Low Stock' : 'In Stock'}
                           </span>

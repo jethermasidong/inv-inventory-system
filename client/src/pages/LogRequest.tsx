@@ -9,6 +9,8 @@ import {
 } from '../api/logrequest.api';
 import type { CreateRequestLogPayload, RequestLog } from '../data/logrequest';
 import { Sidebar } from '../components/Sidebar';
+import { StatusIndicator, type AsyncStatus } from '../components/Loading';
+
 
 const INITIAL_FORM: CreateRequestLogPayload = {
   masterlist_id: 0,
@@ -31,6 +33,13 @@ export function RequestLogsPage() {
   const [form, setForm] = useState<CreateRequestLogPayload>(INITIAL_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
+
+  const [status, setStatus] = useState<AsyncStatus>('idle');
+  const [statusMessage, setStatusMessage] = useState({
+    loading: 'Saving...',
+    success: 'Saved',
+    error: 'Failed',
+  });
 
   async function loadPageData() {
     setLoading(true);
@@ -113,6 +122,12 @@ export function RequestLogsPage() {
   async function handleCreateLog(e: FormEvent) {
     e.preventDefault();
     setFormError('');
+    setStatusMessage({
+      loading: 'Adding Request...',
+      success: 'Request Added',
+      error: 'Failed to add request',
+    });
+    setStatus('loading');
 
     const payload: CreateRequestLogPayload = {
       masterlist_id: Number(form.masterlist_id),
@@ -159,8 +174,12 @@ export function RequestLogsPage() {
         department_id: prev.department_id,
       }));
       setShowModal(false);
+      setStatus('success');
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Unable to save request log');
+      const message = err instanceof Error ? err.message : 'Unable to save request log';
+      setError(message);
+      setStatusMessage((prev) => ({ ...prev, error: message }));
+      setStatus('error');
     } finally {
       setSubmitting(false);
     }
@@ -168,6 +187,13 @@ export function RequestLogsPage() {
 
   return (
     <div className="min-h-screen bg-white text-black">
+      <StatusIndicator
+        status={status}
+        loadingText={statusMessage.loading}
+        successText={statusMessage.success}
+        errorText={statusMessage.error}
+        onDismiss={() => setStatus('idle')}
+      />
       <Sidebar />
       <div className="mx-auto max-w-6xl px-6 py-16">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -220,11 +246,10 @@ export function RequestLogsPage() {
                 key={type}
                 type="button"
                 onClick={() => setMovementFilter(type)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-                  movementFilter === type
+                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${movementFilter === type
                     ? 'bg-slate-900 text-white'
                     : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
-                }`}
+                  }`}
               >
                 {type}
               </button>
@@ -278,11 +303,10 @@ export function RequestLogsPage() {
                         </td>
                         <td className="px-4 py-3">
                           <span
-                            className={`inline-flex rounded-full border px-2.5 py-0.5 font-mono text-xs font-medium ${
-                              isOut
+                            className={`inline-flex rounded-full border px-2.5 py-0.5 font-mono text-xs font-medium ${isOut
                                 ? 'border-amber-200 bg-amber-50 text-amber-700'
                                 : 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                            }`}
+                              }`}
                           >
                             {entry.movement_type}
                           </span>
