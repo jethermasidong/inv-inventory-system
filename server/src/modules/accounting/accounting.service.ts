@@ -61,7 +61,8 @@ export async function listReceipts(): Promise<AccountingReceipt[]> {
        COALESCE(paid.total_paid, 0) AS paid_amount,
        GREATEST(0, r.total_amount - COALESCE(paid.total_paid, 0)) AS balance_due,
        r.status,
-       r.notes
+       r.notes,
+       COALESCE(items_agg.items, '[]'::json) AS items
      FROM accounting_receipts r
      JOIN suppliers s ON s.id = r.supplier_id
      LEFT JOIN purchase_orders po ON po.id = r.purchase_order_id
@@ -71,19 +72,56 @@ export async function listReceipts(): Promise<AccountingReceipt[]> {
        FROM accounting_disbursements
        GROUP BY receipt_id
      ) paid ON paid.receipt_id = r.id
+     LEFT JOIN (
+       SELECT
+         receipt_id,
+         json_agg(
+           json_build_object(
+             'id', id,
+             'description', description,
+             'quantity', quantity,
+             'unit_price', unit_price,
+             'line_total', line_total,
+             'masterlist_id', masterlist_id
+           ) ORDER BY id ASC
+         ) AS items
+       FROM accounting_receipt_items
+       GROUP BY receipt_id
+     ) items_agg ON items_agg.receipt_id = r.id
      ORDER BY r.id DESC`
     );
     return rows;
 }
 
 export async function createReceipt(input: CreateReceiptInput): Promise<AccountingReceipt> {
-    const subtotal = Number(input.subtotal);
+    if (!input.items || input.items.length === 0) {
+        throw new AccountingError("At least one line item is required", 400);
+    }
+
+    const normalizedItems = input.items.map((item) => {
+        const qty = Number(item.quantity);
+        const price = Number(item.unit_price);
+        return {
+            description: item.description.trim(),
+            quantity: qty,
+            unit_price: price,
+            line_total: Number((qty * price).toFixed(2)),
+            masterlist_id: item.masterlist_id ?? null,
+        };
+    });
+
+    const subtotal = Number(
+        normalizedItems.reduce((sum, item) => sum + item.line_total, 0).toFixed(2)
+    );
     const vatAmount = Number(input.vat_amount);
     const totalAmount = Number((subtotal + vatAmount).toFixed(2));
 
-    const { rows } = await pool.query<AccountingReceipt>(
-        `WITH inserted AS (
-       INSERT INTO accounting_receipts (
+    const client = await pool.connect();
+    try {
+        await client.query("BEGIN");
+
+        const recRes = await client.query<{ id: number }>(
+            `INSERT INTO accounting_receipts (
          receipt_number,
          purchase_order_id,
          supplier_id,
@@ -96,42 +134,54 @@ export async function createReceipt(input: CreateReceiptInput): Promise<Accounti
          notes
        )
        VALUES ($1, $2, $3, $4, COALESCE($5::date, CURRENT_DATE), $6, $7, $8, 'UNPAID', $9)
-       RETURNING *
-     )
-     SELECT
-       i.id,
-       i.receipt_number,
-       i.purchase_order_id,
-       po.po_number,
-       i.supplier_id,
-       s.name AS supplier_name,
-       i.department_id,
-       d.name AS department_name,
-       TO_CHAR(i.receipt_date, 'YYYY-MM-DD') AS receipt_date,
-       i.subtotal,
-       i.vat_amount,
-       i.total_amount,
-       0::numeric AS paid_amount,
-       i.total_amount AS balance_due,
-       i.status,
-       i.notes
-     FROM inserted i
-     JOIN suppliers s ON s.id = i.supplier_id
-     LEFT JOIN purchase_orders po ON po.id = i.purchase_order_id
-     LEFT JOIN departments d ON d.id = i.department_id`,
-        [
-            input.receipt_number.trim(),
-            input.purchase_order_id ?? null,
-            input.supplier_id,
-            input.department_id ?? null,
-            input.receipt_date ?? null,
-            subtotal,
-            vatAmount,
-            totalAmount,
-            input.notes?.trim() || null,
-        ]
-    );
-    return rows[0];
+       RETURNING id`,
+            [
+                input.receipt_number.trim(),
+                input.purchase_order_id ?? null,
+                input.supplier_id,
+                input.department_id ?? null,
+                input.receipt_date ?? null,
+                subtotal,
+                vatAmount,
+                totalAmount,
+                input.notes?.trim() || null,
+            ]
+        );
+
+        const receiptId = recRes.rows[0].id;
+
+        for (const item of normalizedItems) {
+            await client.query(
+                `INSERT INTO accounting_receipt_items (
+           receipt_id,
+           description,
+           quantity,
+           unit_price,
+           line_total,
+           masterlist_id
+         )
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+                [
+                    receiptId,
+                    item.description,
+                    item.quantity,
+                    item.unit_price,
+                    item.line_total,
+                    item.masterlist_id,
+                ]
+            );
+        }
+
+        await client.query("COMMIT");
+
+        const all = await listReceipts();
+        return all.find((r) => r.id === receiptId)!;
+    } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+    } finally {
+        client.release();
+    }
 }
 
 export async function listDisbursements(): Promise<AccountingDisbursement[]> {

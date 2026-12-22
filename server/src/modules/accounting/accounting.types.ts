@@ -1,6 +1,22 @@
 export type ReceiptStatus = "UNPAID" | "PARTIAL" | "PAID" | "VOID";
 export type PaymentMethod = "CASH" | "BANK_TRANSFER" | "CHECK" | "GCASH";
 
+export interface ReceiptItem {
+    id?: number;
+    description: string;
+    quantity: number;
+    unit_price: number;
+    line_total: number;
+    masterlist_id?: number | null;
+}
+
+export interface CreateReceiptItemInput {
+    description: string;
+    quantity: number;
+    unit_price: number;
+    masterlist_id?: number | null;
+}
+
 export interface AccountingReceipt {
     id: number;
     receipt_number: string;
@@ -18,6 +34,7 @@ export interface AccountingReceipt {
     balance_due: number;
     status: ReceiptStatus;
     notes: string | null;
+    items: ReceiptItem[];
 }
 
 export interface CreateReceiptInput {
@@ -26,9 +43,9 @@ export interface CreateReceiptInput {
     supplier_id: number;
     department_id?: number | null;
     receipt_date?: string;
-    subtotal: number;
     vat_amount: number;
     notes?: string;
+    items: CreateReceiptItemInput[];
 }
 
 export interface AccountingDisbursement {
