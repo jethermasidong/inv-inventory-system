@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { api } from '../api/http';
 import { Sidebar } from '../components/Sidebar';
-import type { MasterlistItem } from '../data/masterlist';
+import type { MasterlistItem } from '../data/masterlist'; 
+import type { CategoryOption } from '../data/categories';
+
 
 const EMPTY_FORM = {
-  sku: '',
   item_name: '',
   category_id: 1,
   unit: 'pcs',
@@ -24,6 +25,7 @@ export function MasterlistPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const [categories, setCategories] = useState<CategoryOption[]>([]);
 
   async function loadMasterlist() {
     setLoading(true);
@@ -43,8 +45,33 @@ export function MasterlistPage() {
     }
   }
 
+  async function loadCategories() {
+    try {
+      const { data } = await api.get<
+        CategoryOption[] | { data?: CategoryOption[]; categories?: CategoryOption[] }
+      >("/categories");
+
+      const rows = Array.isArray(data)
+        ? data
+        : (data.data ?? data.categories ?? []);
+
+      setCategories(rows);
+      if (rows.length > 0) {
+        setForm((prev) => ({
+          ...prev,
+          category_id: rows.some((c) => c.id === prev.category_id)
+            ? prev.category_id
+            : rows[0].id,
+        }));
+      }
+    } catch {
+      setCategories([]);
+    }
+  }
+
   useEffect(() => {
     void loadMasterlist();
+    void loadCategories();
   }, []);
 
   const visibleItems = useMemo(() => {
@@ -68,14 +95,24 @@ export function MasterlistPage() {
     async function handleAddItem(e: FormEvent) {
         e.preventDefault();
         setFormError('');
+
+        const categoryId = Number(form.category_id);
+        if (!Number.isInteger(categoryId) || categoryId <= 0) {
+          setFormError('Please select a valid category.');
+          return;
+        } 
         setSaving(true);
         try {
+          const payload = {
+            ...form,
+            category_id: categoryId,
+            price: Number(form.price),
+            quantity: Number(form.quantity),
+            reorder_level: Number(form.reorder_level),
+          };
             const { data } = await api.post<
             MasterlistItem | { item: MasterlistItem; data?: MasterlistItem }
-            >('/masterlist', {
-            ...form,
-            sku: form.sku.trim() || undefined,
-            });
+            >('/masterlist', payload);
 
             const created: MasterlistItem =
               typeof data === 'object' && data !== null
@@ -87,7 +124,10 @@ export function MasterlistPage() {
                 : (data as MasterlistItem);
 
             setItems((prev) => [created, ...prev]);
-            setForm(EMPTY_FORM);
+            setForm({
+              ...EMPTY_FORM,
+              category_id: categories[0]?.id ?? 1,
+            });
             setShowModal(false);
         } catch (err) {
             setFormError(err instanceof Error ? err.message : 'Unable to save item');
@@ -274,30 +314,28 @@ export function MasterlistPage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-700">
-                    SKU
+                    Category
                   </label>
-                  <input
-                    type="text"
-                    placeholder="ITM-001"
-                    value={form.sku}
-                    onChange={(e) => setForm({ ...form, sku: e.target.value })}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm outline-none focus:border-slate-900"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">
-                    Category ID
-                  </label>
-                  <input
-                    type="number"
-                    min={1}
-                    required
+                  <select
                     value={form.category_id}
                     onChange={(e) =>
                       setForm({ ...form, category_id: Number(e.target.value) })
                     }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm tabular-nums outline-none focus:border-slate-900"
-                  />
+                    disabled={categories.length === 0}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-900 disabled:bg-slate-100"
+                  >
+                    {categories.length === 0 ? (
+                      <option value={form.category_id}>
+                        No categories loaded (#{form.category_id})
+                      </option>
+                    ) : (
+                      categories.map((cat) => (
+                        <option key={cat.id} value={cat.id}>
+                          {cat.name ?? cat.category_name ?? `Category #${cat.id}`}
+                        </option>
+                      ))
+                    )}
+                  </select>
                 </div>
               </div>
 

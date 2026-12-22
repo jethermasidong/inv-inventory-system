@@ -1,14 +1,5 @@
 import { api } from './http';
-
-export interface Department {
-  id: number;
-  name: string;
-  created_at?: string;
-}
-
-export interface CreateDepartmentPayload {
-  name: string;
-}
+import type { Department, CreateDepartmentPayload } from '../data/departments';
 
 type DepartmentListResponse =
   | Department[]
