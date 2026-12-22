@@ -14,6 +14,10 @@ import type {
     Supplier,
 } from '../data/purchasemanagement';
 
+import { SummaryCard, type StatStripItem } from '../components/SummaryCard';
+import { fmt } from '../components/FMT';
+
+
 function unwrapList<T>(raw: T[] | { items?: T[]; data?: T[] }): T[] {
     return Array.isArray(raw) ? raw : (raw.data ?? raw.items ?? []);
 }
@@ -39,6 +43,26 @@ export function AccountingPage() {
     const [suppliers, setSuppliers] = useState<Supplier[]>([]);
     const [departments, setDepartments] = useState<DepartmentOption[]>([]);
     const [orders, setOrders] = useState<PurchaseOrder[]>([]);
+
+    const accountingStats: StatStripItem[] = [
+        {
+            label: 'Total billed',
+            value: fmt(summary.total_billed),
+            subtext: `${receipts.length} receipts recorded`,
+        },
+        {
+            label: 'Total paid',
+            value: fmt(summary.total_paid),
+            subtext: `${disbursements.length} vouchers issued`,
+            valueClassName: 'text-emerald-700',
+        },
+        {
+            label: 'Accounts payable',
+            value: fmt(summary.accounts_payable),
+            subtext: `${summary.open_receipts_count} open balances`,
+            valueClassName: 'text-red-700',
+        },
+    ];
 
     const [receiptForm, setReceiptForm] = useState({
         receipt_number: '',
@@ -230,12 +254,6 @@ export function AccountingPage() {
         }
     }
 
-    const fmt = (n: number) =>
-        `₱${Number(n || 0).toLocaleString('en-PH', {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        })}`;
-
     return (
         <div className="min-h-screen bg-white pl-16 text-black">
             <StatusIndicator
@@ -262,8 +280,8 @@ export function AccountingPage() {
                                 type="button"
                                 onClick={() => setTab(key)}
                                 className={`rounded-md px-3.5 py-1.5 font-medium capitalize transition ${tab === key
-                                        ? 'bg-black text-white'
-                                        : 'text-slate-600 hover:text-black'
+                                    ? 'bg-black text-white'
+                                    : 'text-slate-600 hover:text-black'
                                     }`}
                             >
                                 {key}
@@ -272,26 +290,7 @@ export function AccountingPage() {
                     </div>
                 </div>
 
-                <div className="mt-6 grid gap-4 sm:grid-cols-3">
-                    <div className="rounded-xl border border-slate-200 p-4">
-                        <p className="text-xs font-medium text-gray-700">TOTAL BILLED</p>
-                        <p className="mt-1 font-mono text-3xl tabular-nums">
-                            {fmt(summary.total_billed)}
-                        </p>
-                    </div>
-                    <div className="rounded-xl border border-slate-200 p-4">
-                        <p className="text-xs font-medium text-gray-700">TOTAL PAID</p>
-                        <p className="mt-1 font-mono text-3xl tabular-nums text-emerald-700">
-                            {fmt(summary.total_paid)}
-                        </p>
-                    </div>
-                    <div className="rounded-xl border border-slate-200 p-4">
-                        <p className="text-xs font-medium text-gray-700">ACCOUNTS PAYABLE</p>
-                        <p className="mt-1 font-mono text-3xl tabular-nums text-red-700">
-                            {fmt(summary.accounts_payable)}
-                        </p>
-                    </div>
-                </div>
+                <SummaryCard items={accountingStats} className="mt-6" />
 
                 {tab === 'receipts' && (
                     <div className="mt-6 space-y-6">

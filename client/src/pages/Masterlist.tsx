@@ -4,6 +4,7 @@ import { Sidebar } from '../components/Sidebar';
 import type { MasterlistItem } from '../data/masterlist';
 import type { CategoryOption } from '../data/categories';
 import { StatusIndicator, type AsyncStatus } from '../components/Loading';
+import { SummaryCard, type StatStripItem } from '../components/SummaryCard';
 
 const EMPTY_FORM = {
   item_name: '',
@@ -99,6 +100,37 @@ export function MasterlistPage() {
     [items]
   );
 
+  const stockValue = useMemo(
+    () =>
+      items.reduce(
+        (sum, item) => sum + Number(item.price) * Number(item.quantity),
+        0
+      ),
+    [items]
+  );
+
+  const masterlistStats: StatStripItem[] = [
+    {
+      label: 'Total items',
+      value: items.length,
+      subtext: 'Active masterlist SKUs',
+    },
+    {
+      label: 'Low stocks',
+      value: lowStockCount,
+      subtext: 'Below reorder threshold',
+      valueClassName: 'text-red-700',
+    },
+    {
+      label: 'Stock value',
+      value: `₱${stockValue.toLocaleString('en-PH', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })}`,
+      subtext: 'Current on-hand valuation',
+    },
+  ];
+
   async function handleAddItem(e: FormEvent) {
     e.preventDefault();
     setFormError('');
@@ -184,36 +216,7 @@ export function MasterlistPage() {
             + Add Item
           </button>
         </div>
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-gray-700">TOTAL ITEMS</p>
-            <p className="mt-1 font-mono text-4xl tabular-nums">
-              {items.length}
-            </p>
-          </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-gray-700">LOW STOCKS</p>
-            <p className="mt-1 font-mono text-4xl tabular-nums text-red-700">
-              {lowStockCount}
-            </p>
-          </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-gray-700">STOCK VALUE</p>
-            <p className="mt-1 font-mono text-4xl tabular-nums">
-              ₱
-              {items
-                .reduce(
-                  (sum, item) =>
-                    sum + Number(item.price) * Number(item.quantity),
-                  0
-                )
-                .toLocaleString('en-PH', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
-            </p>
-          </div>
-        </div>
+        <SummaryCard items={masterlistStats} className="mt-6" />;
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <input

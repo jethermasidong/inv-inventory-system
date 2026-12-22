@@ -10,7 +10,7 @@ import {
 import type { CreateRequestLogPayload, RequestLog } from '../data/logrequest';
 import { Sidebar } from '../components/Sidebar';
 import { StatusIndicator, type AsyncStatus } from '../components/Loading';
-
+import { SummaryCard, type StatStripItem } from '../components/SummaryCard';
 
 const INITIAL_FORM: CreateRequestLogPayload = {
   masterlist_id: 0,
@@ -18,6 +18,7 @@ const INITIAL_FORM: CreateRequestLogPayload = {
   quantity: 1,
   department_id: 0,
 };
+
 
 export function RequestLogsPage() {
   const [logs, setLogs] = useState<RequestLog[]>([]);
@@ -104,6 +105,29 @@ export function RequestLogsPage() {
         .reduce((sum, entry) => sum + Number(entry.quantity || 0), 0),
     [logs]
   );
+
+  const logStats: StatStripItem[] = [
+    {
+      label: 'Total requests',
+      value: logs.length,
+      deltaPct: 15,
+      subtext: 'Logged movements',
+    },
+    {
+      label: 'Stock issued (out)',
+      value: totalOutQty,
+      deltaPct: 2,
+      subtext: 'Released to departments',
+      valueClassName: 'text-red-700',
+    },
+    {
+      label: 'Stock returned (in)',
+      value: totalInQty,
+      deltaPct: 25,
+      subtext: 'Received back to stock',
+      valueClassName: 'text-green-700',
+    },
+  ];
 
   function openModal() {
     setForm((prev) => ({
@@ -212,24 +236,7 @@ export function RequestLogsPage() {
           </button>
         </div>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-gray-700">TOTAL REQUESTS</p>
-            <p className="mt-1 font-mono text-4xl tabular-nums">{logs.length}</p>
-          </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-gray-700">STOCK ISSUED (OUT)</p>
-            <p className="mt-1 font-mono text-4xl text-red-700 tabular-nums">
-              {totalOutQty}
-            </p>
-          </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-gray-700">STOCK RETURNED (IN)</p>
-            <p className="mt-1 font-mono text-4xl text-green-700 tabular-nums">
-              {totalInQty}
-            </p>
-          </div>
-        </div>
+        <SummaryCard items={logStats} className="mt-6" />
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <input
