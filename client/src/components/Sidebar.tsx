@@ -26,17 +26,17 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 flex w-16 flex-col items-center justify-between border-r border-slate-200 bg-white py-6">
+    <aside className="fixed inset-y-0 left-0 z-40 flex w-16 flex-col items-center justify-between border-r border-gray-400 bg-white py-6">
       <div className="flex flex-col items-center gap-6">
         <NavLink
           to="/request-log"
-          title="Inventory System"
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 transition hover:border-slate-400"
+          title="INV Inventory System"
+          className="flex h-10 w-10 items-center justify-center rounded-full p-1 border border-gray-200 bg-white transition"
         >
           <img
             src="/logo.png"
             alt="Logo"
-            className="h-6 w-6 object-contain"
+            className="h-10 w-10 object-contain"
           />
         </NavLink>
 
@@ -49,13 +49,13 @@ export function Sidebar() {
               aria-label={label}
               className={({ isActive }) =>
                 `group relative flex h-10 w-10 items-center justify-center rounded-xl transition ${isActive
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
+                  ? 'bg-gray-100 text-black'
+                  : 'text-black hover:bg-gray-100 hover:text-black'
                 }`
               }
             >
               <Icon className="h-5 w-5" strokeWidth={1.75} />
-              <span className="pointer-events-none absolute left-14 z-50 whitespace-nowrap rounded-md border border-slate-200 bg-slate-900 px-2.5 py-1 text-xs font-medium text-white opacity-0 shadow-sm transition group-hover:opacity-100">
+              <span className="pointer-events-none absolute left-14 z-50 whitespace-nowrap rounded-md border border-gray-500 bg-gray-100 px-2.5 py-1 text-xs font-medium text-black opacity-0 shadow-sm transition group-hover:opacity-100">
                 {label}
               </span>
             </NavLink>
@@ -67,7 +67,7 @@ export function Sidebar() {
         onClick={handleLogout}
         title="Log Out"
         aria-label="Log Out"
-        className="group relative flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+        className="group relative flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-blue-50 hover:text-blue-600 border border-gray-300"
       >
         <LogOut className="h-5 w-5" strokeWidth={1.75} />
         <span className="pointer-events-none absolute left-14 z-50 whitespace-nowrap rounded-md border border-slate-200 bg-slate-900 px-2.5 py-1 text-xs font-medium text-white opacity-0 shadow-sm transition group-hover:opacity-100">
