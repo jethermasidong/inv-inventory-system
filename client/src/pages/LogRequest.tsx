@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { fetchDepartments, type Department } from '../api/departments.api';
-import { fetchMasterlist, type MasterlistItem } from '../api/masterlist.api';
+import { fetchMasterlist } from '../api/masterlist.api';
+import type { MasterlistItem } from '../data/masterlist';
 import {
   createRequestLog,
   fetchRequestLogs,
-  type CreateRequestLogPayload,
   type MovementType,
-  type RequestLog,
 } from '../api/logrequest.api';
+import type { CreateRequestLogPayload, RequestLog } from '../data/logrequest';
 import { Sidebar } from '../components/Sidebar';
 
 const INITIAL_FORM: CreateRequestLogPayload = {

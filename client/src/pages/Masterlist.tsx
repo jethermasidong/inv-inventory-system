@@ -8,7 +8,7 @@ const EMPTY_FORM = {
   item_name: '',
   category_id: 1,
   unit: 'pcs',
-  unit_price: 0,
+  price: 0,
   quantity: 0,
   reorder_level: 10,
 };
@@ -30,9 +30,12 @@ export function MasterlistPage() {
     setError('');
     try {
       const { data } = await api.get<
-        MasterlistItem[] | { items: MasterlistItem[] }
+        MasterlistItem[] | { items: MasterlistItem[]; data?: MasterlistItem[] }
       >('/masterlist');
-      setItems(Array.isArray(data) ? data : data.items ?? []);
+      const rows = Array.isArray(data)
+        ? data
+        : (data.data ?? data.items ?? []);
+      setItems(rows);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load items');
     } finally {
@@ -68,16 +71,20 @@ export function MasterlistPage() {
         setSaving(true);
         try {
             const { data } = await api.post<
-            MasterlistItem | { item: MasterlistItem }
+            MasterlistItem | { item: MasterlistItem; data?: MasterlistItem }
             >('/masterlist', {
             ...form,
             sku: form.sku.trim() || undefined,
             });
 
             const created: MasterlistItem =
-            typeof data === 'object' && data !== null && 'item' in data
-                ? data.item
-                : data;
+              typeof data === 'object' && data !== null
+                ? ('data' in data && data.data
+                    ? data.data
+                    : 'item' in data && data.item
+                      ? data.item
+                      : (data as MasterlistItem))
+                : (data as MasterlistItem);
 
             setItems((prev) => [created, ...prev]);
             setForm(EMPTY_FORM);
@@ -133,7 +140,7 @@ export function MasterlistPage() {
               {items
                 .reduce(
                   (sum, item) =>
-                    sum + Number(item.unit_price) * Number(item.quantity),
+                    sum + Number(item.price) * Number(item.quantity),
                   0
                 )
                 .toLocaleString('en-PH', {
@@ -217,7 +224,7 @@ export function MasterlistPage() {
                           {item.category_name ?? `#${item.category_id}`}
                         </td>
                         <td className="px-4 py-3 text-right font-mono tabular-nums">
-                          ₱{Number(item.unit_price).toFixed(2)}
+                          ₱{Number(item.price).toFixed(2)}
                         </td>
                         <td className="px-4 py-3 text-right font-mono tabular-nums font-medium">
                           {item.quantity}{' '}
@@ -331,9 +338,9 @@ export function MasterlistPage() {
                     min={0}
                     step="0.01"
                     required
-                    value={form.unit_price}
+                    value={form.price}
                     onChange={(e) =>
-                      setForm({ ...form, unit_price: Number(e.target.value) })
+                      setForm({ ...form, price: Number(e.target.value) })
                     }
                     className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm tabular-nums outline-none focus:border-slate-900"
                   />

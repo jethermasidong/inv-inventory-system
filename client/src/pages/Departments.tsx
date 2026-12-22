@@ -4,6 +4,7 @@ import {
   fetchDepartments,
   type Department,
 } from '../api/departments.api';
+import { Sidebar } from '../components/Sidebar';
 
 export function DepartmentsPage() {
   const [departments, setDepartments] = useState<Department[]>([]);
@@ -47,6 +48,7 @@ export function DepartmentsPage() {
 
   return (
     <div className="min-h-screen bg-white text-black">
+      <Sidebar />
       <div className="mx-auto max-w-4xl px-6 py-16">
         <h1 className="text-4xl font-extrabold tracking-tight">Departments</h1>
         <p className="mt-1 text-sm italic text-gray-500">
