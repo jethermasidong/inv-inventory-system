@@ -10,5 +10,5 @@ export async function authRoutes(fastify: FastifyInstance) {
 
     fastify.post('/auth/register', registerHandler);
     fastify.post('/auth/login', loginHandler);
-    fastify.get('/auth/me', { preHandler: [fastify.authenticate] }, meHandler )
+    fastify.get('/auth/me', { preHandler: [fastify.authenticate] }, meHandler)
 }

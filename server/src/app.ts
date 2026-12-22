@@ -7,6 +7,7 @@ import { requestlogsRoutes } from "./modules/request_logs/request_logs.routes.js
 import { departmentsRoutes } from "./modules/departments/departments.routes.js";
 import { categoriesRoutes } from "./modules/categories/categories.routes.js";
 import { purchaseManagementRoutes } from "./modules/purchase-management/purchase_management.routes.js";
+import { accountingRoutes } from "./modules/accounting/accounting.routes.js";
 
 declare module 'fastify' {
     interface FastifyInstance {
@@ -47,13 +48,14 @@ export async function buildApp(): Promise<FastifyInstance> {
         return { hello: 'world', runtime: 'Fastify with Typescript' }
     })
 
-    
+
     fastify.register(masterlistRoutes);
     fastify.register(authRoutes);
     fastify.register(requestlogsRoutes);
     fastify.register(departmentsRoutes);
     fastify.register(categoriesRoutes);
     fastify.register(purchaseManagementRoutes);
+    fastify.register(accountingRoutes);
 
     return fastify;
 }

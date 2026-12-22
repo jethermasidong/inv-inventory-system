@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { 
+import {
     createMasterlistItemHandler,
     listMasterlistHandler,
 } from "./masterlist.controller.js";

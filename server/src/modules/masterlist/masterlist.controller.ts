@@ -3,16 +3,16 @@ import { createMasterlistItems, getAllMasterlistItems } from "./masterlist.servi
 import type { CreateMasterlistItems } from "./masterlist.types.js";
 
 export async function listMasterlistHandler(
-    _request: FastifyRequest,
-    reply: FastifyReply
+  _request: FastifyRequest,
+  reply: FastifyReply
 ) {
-    try {
-        const items = await getAllMasterlistItems();
-        return reply.status(200).send({ data: items });
-    } catch (error) {
-        _request.log.error(error);
-        return reply.status(500).send({ message: 'Failed to load masterlist items' });
-    }
+  try {
+    const items = await getAllMasterlistItems();
+    return reply.status(200).send({ data: items });
+  } catch (error) {
+    _request.log.error(error);
+    return reply.status(500).send({ message: 'Failed to load masterlist items' });
+  }
 }
 
 

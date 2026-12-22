@@ -55,19 +55,19 @@ export async function createRequestLogsItems(
         const stockResult =
             movement === "OUT"
                 ? await client.query<{ id: number; quantity: number }>(
-                      `UPDATE masterlist
+                    `UPDATE masterlist
                        SET quantity = quantity - $1
                        WHERE id = $2 AND quantity >= $1
                        RETURNING id, quantity`,
-                      [qty, input.masterlist_id]
-                  )
+                    [qty, input.masterlist_id]
+                )
                 : await client.query<{ id: number; quantity: number }>(
-                      `UPDATE masterlist
+                    `UPDATE masterlist
                        SET quantity = quantity + $1
                        WHERE id = $2
                        RETURNING id, quantity`,
-                      [qty, input.masterlist_id]
-                  );
+                    [qty, input.masterlist_id]
+                );
 
         if (stockResult.rowCount === 0) {
             const exists = await client.query<{ id: number }>(

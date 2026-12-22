@@ -16,7 +16,7 @@ export async function getAllMasterlistItems(): Promise<MasterlistItems[]> {
         JOIN categories c ON c.id = m.category_id
         ORDER BY m.id ASC`
     );
-    
+
     return result.rows;
 }
 
