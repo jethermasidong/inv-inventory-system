@@ -46,10 +46,13 @@ export function AccountingPage() {
         purchase_order_id: 0,
         department_id: 0,
         receipt_date: new Date().toISOString().slice(0, 10),
-        subtotal: 0,
         applyVat: true,
         notes: '',
     });
+
+    const [lineItems, setLineItems] = useState([
+        { description: '', quantity: 1, unit_price: 0 },
+    ]);
 
     const [voucherForm, setVoucherForm] = useState({
         receipt_id: 0,
@@ -59,18 +62,48 @@ export function AccountingPage() {
         reference_no: '',
     });
 
-    const computedVat = useMemo(
+    const computedSubtotal = useMemo(
         () =>
-            receiptForm.applyVat
-                ? Number((Number(receiptForm.subtotal) * 0.12).toFixed(2))
-                : 0,
-        [receiptForm.subtotal, receiptForm.applyVat]
+            Number(
+                lineItems
+                    .reduce(
+                        (sum, item) => sum + Number(item.quantity) * Number(item.unit_price),
+                        0
+                    )
+                    .toFixed(2)
+            ),
+        [lineItems]
+    );
+
+    const computedVat = useMemo(
+        () => (receiptForm.applyVat ? Number((computedSubtotal * 0.12).toFixed(2)) : 0),
+        [computedSubtotal, receiptForm.applyVat]
     );
 
     const computedTotal = useMemo(
-        () => Number((Number(receiptForm.subtotal) + computedVat).toFixed(2)),
-        [receiptForm.subtotal, computedVat]
+        () => Number((computedSubtotal + computedVat).toFixed(2)),
+        [computedSubtotal, computedVat]
     );
+
+    function updateLineItem(
+        index: number,
+        field: 'description' | 'quantity' | 'unit_price',
+        value: string | number
+    ) {
+        setLineItems((prev) =>
+            prev.map((row, i) => (i === index ? { ...row, [field]: value } : row))
+        );
+    }
+
+    function addLineItem() {
+        setLineItems((prev) => [...prev, { description: '', quantity: 1, unit_price: 0 }]);
+    }
+
+    function removeLineItem(index: number) {
+        setLineItems((prev) =>
+            prev.length > 1 ? prev.filter((_, i) => i !== index) : prev
+        );
+    }
 
     async function loadAll() {
         setLoading(true);
@@ -138,17 +171,21 @@ export function AccountingPage() {
                 purchase_order_id: receiptForm.purchase_order_id || null,
                 department_id: receiptForm.department_id || null,
                 receipt_date: receiptForm.receipt_date,
-                subtotal: Number(receiptForm.subtotal),
                 vat_amount: computedVat,
                 notes: receiptForm.notes,
+                items: lineItems.map((item) => ({
+                    description: item.description,
+                    quantity: Number(item.quantity),
+                    unit_price: Number(item.unit_price),
+                })),
             });
             setReceiptForm((prev) => ({
                 ...prev,
                 receipt_number: '',
                 purchase_order_id: 0,
-                subtotal: 0,
                 notes: '',
             }));
+            setLineItems([{ description: '', quantity: 1, unit_price: 0 }]);
             await loadAll();
             setStatus('success');
         } catch (err) {
@@ -170,7 +207,7 @@ export function AccountingPage() {
         setStatus('loading');
 
         try {
-            await accountingApi.createDisbursement({
+            const result = await accountingApi.createDisbursement({
                 receipt_id: Number(voucherForm.receipt_id),
                 payment_method: voucherForm.payment_method,
                 amount: Number(voucherForm.amount),
@@ -179,6 +216,10 @@ export function AccountingPage() {
             });
             setVoucherForm((prev) => ({ ...prev, amount: 0, reference_no: '' }));
             await loadAll();
+            setStatusText((prev) => ({
+                ...prev,
+                success: `Payment recorded (${result.receipt_status})`,
+            }));
             setStatus('success');
         } catch (err) {
             setStatusText((prev) => ({
@@ -211,7 +252,7 @@ export function AccountingPage() {
                     <div>
                         <h1 className="text-4xl font-extrabold tracking-tight">Accounting</h1>
                         <p className="mt-1 text-sm italic text-gray-500">
-                            Receipt intake, VAT tracking, and disbursement vouchers.
+                            Multi-item receipt intake, VAT tracking, and disbursement vouchers.
                         </p>
                     </div>
                     <div className="inline-flex rounded-lg border border-slate-200 p-1 text-sm">
@@ -221,8 +262,8 @@ export function AccountingPage() {
                                 type="button"
                                 onClick={() => setTab(key)}
                                 className={`rounded-md px-3.5 py-1.5 font-medium capitalize transition ${tab === key
-                                    ? 'bg-black text-white'
-                                    : 'text-slate-600 hover:text-black'
+                                        ? 'bg-black text-white'
+                                        : 'text-slate-600 hover:text-black'
                                     }`}
                             >
                                 {key}
@@ -320,6 +361,75 @@ export function AccountingPage() {
                                     </option>
                                 ))}
                             </select>
+
+                            <div className="space-y-2 border-t border-slate-200 pt-3 sm:col-span-4">
+                                <div className="flex items-center justify-between">
+                                    <p className="text-xs font-semibold uppercase text-slate-500">
+                                        Receipt Items
+                                    </p>
+                                    <button
+                                        type="button"
+                                        onClick={addLineItem}
+                                        className="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium hover:bg-slate-50"
+                                    >
+                                        + Add Item
+                                    </button>
+                                </div>
+
+                                {lineItems.map((item, idx) => (
+                                    <div key={idx} className="grid gap-2 sm:grid-cols-12">
+                                        <input
+                                            type="text"
+                                            value={item.description}
+                                            onChange={(e) =>
+                                                updateLineItem(idx, 'description', e.target.value)
+                                            }
+                                            placeholder="Item description"
+                                            className="rounded-lg border border-slate-300 px-3 py-2 text-sm sm:col-span-5"
+                                            required
+                                        />
+                                        <input
+                                            type="number"
+                                            min={0.01}
+                                            step="0.01"
+                                            value={item.quantity}
+                                            onChange={(e) =>
+                                                updateLineItem(idx, 'quantity', Number(e.target.value))
+                                            }
+                                            placeholder="Qty"
+                                            className="rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm sm:col-span-2"
+                                            required
+                                        />
+                                        <input
+                                            type="number"
+                                            min={0}
+                                            step="0.01"
+                                            value={item.unit_price}
+                                            onChange={(e) =>
+                                                updateLineItem(idx, 'unit_price', Number(e.target.value))
+                                            }
+                                            placeholder="Unit price"
+                                            className="rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm sm:col-span-3"
+                                            required
+                                        />
+                                        <div className="flex items-center justify-between gap-2 sm:col-span-2">
+                                            <span className="font-mono text-xs text-slate-600">
+                                                {fmt(Number(item.quantity) * Number(item.unit_price))}
+                                            </span>
+                                            {lineItems.length > 1 && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeLineItem(idx)}
+                                                    className="text-xs text-red-600 hover:underline"
+                                                >
+                                                    Remove
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+
                             <input
                                 type="date"
                                 value={receiptForm.receipt_date}
@@ -327,18 +437,6 @@ export function AccountingPage() {
                                     setReceiptForm({ ...receiptForm, receipt_date: e.target.value })
                                 }
                                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                                required
-                            />
-                            <input
-                                type="number"
-                                min={0}
-                                step="0.01"
-                                value={receiptForm.subtotal}
-                                onChange={(e) =>
-                                    setReceiptForm({ ...receiptForm, subtotal: Number(e.target.value) })
-                                }
-                                placeholder="Subtotal"
-                                className="rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
                                 required
                             />
                             <label className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs">
@@ -351,11 +449,15 @@ export function AccountingPage() {
                                 />
                                 12% VAT ({fmt(computedVat)})
                             </label>
+                            <div className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-xs font-mono">
+                                <span>Subtotal: {fmt(computedSubtotal)}</span>
+                                <span>Total: {fmt(computedTotal)}</span>
+                            </div>
                             <button
                                 type="submit"
                                 className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
                             >
-                                + Save Receipt ({fmt(computedTotal)})
+                                + Save Receipt
                             </button>
                         </form>
 
@@ -367,6 +469,7 @@ export function AccountingPage() {
                                         <th className="px-4 py-3">PO #</th>
                                         <th className="px-4 py-3">Supplier</th>
                                         <th className="px-4 py-3">Department</th>
+                                        <th className="px-4 py-3">Items</th>
                                         <th className="px-4 py-3 text-right">Total</th>
                                         <th className="px-4 py-3 text-right">Balance</th>
                                         <th className="px-4 py-3">Status</th>
@@ -375,13 +478,13 @@ export function AccountingPage() {
                                 <tbody className="divide-y divide-slate-100">
                                     {loading ? (
                                         <tr>
-                                            <td colSpan={7} className="px-4 py-8 text-center text-slate-500">
+                                            <td colSpan={8} className="px-4 py-8 text-center text-slate-500">
                                                 Loading...
                                             </td>
                                         </tr>
                                     ) : receipts.length === 0 ? (
                                         <tr>
-                                            <td colSpan={7} className="px-4 py-8 text-center text-slate-500">
+                                            <td colSpan={8} className="px-4 py-8 text-center text-slate-500">
                                                 No receipts recorded yet.
                                             </td>
                                         </tr>
@@ -395,6 +498,13 @@ export function AccountingPage() {
                                                 <td className="px-4 py-3 font-medium">{r.supplier_name}</td>
                                                 <td className="px-4 py-3 text-slate-600">
                                                     {r.department_name || '—'}
+                                                </td>
+                                                <td className="px-4 py-3 text-xs text-slate-600">
+                                                    {r.items?.length
+                                                        ? r.items
+                                                            .map((it) => `${it.description} (${Number(it.quantity)})`)
+                                                            .join(', ')
+                                                        : '—'}
                                                 </td>
                                                 <td className="px-4 py-3 text-right font-mono">
                                                     {fmt(r.total_amount)}

@@ -3,6 +3,7 @@ import type {
     AccountingDisbursement,
     AccountingReceipt,
     AccountingSummary,
+    ReceiptStatus,
 } from '../data/accounting';
 
 function unwrapList<T>(raw: T[] | { items?: T[]; data?: T[] }): T[] {
@@ -23,9 +24,14 @@ export interface CreateReceiptPayload {
     purchase_order_id: number | null;
     department_id: number | null;
     receipt_date: string;
-    subtotal: number;
     vat_amount: number;
     notes?: string;
+    items: Array<{
+        description: string;
+        quantity: number;
+        unit_price: number;
+        masterlist_id?: number | null;
+    }>;
 }
 
 export interface CreateDisbursementPayload {
@@ -66,11 +72,11 @@ export const accountingApi = {
 
     async createDisbursement(payload: CreateDisbursementPayload): Promise<{
         disbursement: AccountingDisbursement;
-        receipt_status: AccountingReceipt['status'];
+        receipt_status: ReceiptStatus;
     }> {
         const { data } = await api.post<{
             disbursement: AccountingDisbursement;
-            receipt_status: AccountingReceipt['status'];
+            receipt_status: ReceiptStatus;
         }>('/accounting/disbursements', payload);
         return data;
     },
