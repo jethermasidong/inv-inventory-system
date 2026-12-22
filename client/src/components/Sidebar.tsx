@@ -4,6 +4,8 @@ import {
   Package,
   Building2,
   LogOut,
+  ShoppingBag,
+  Receipt
 } from 'lucide-react';
 import { clearToken } from '../api/http'; 
 
@@ -11,6 +13,8 @@ const NAV_ITEMS = [
   { to: '/request-log', label: 'Request Logs', icon: ClipboardList },
   { to: '/masterlist', label: 'Masterlist', icon: Package },
   { to: '/departments', label: 'Departments', icon: Building2 },
+  { to: '/purchase-management', label: 'Purchasing', icon: ShoppingBag},
+  { to: '/accounting', label: 'Accounting', icon: Receipt}
 ];
 
 export function Sidebar() {
