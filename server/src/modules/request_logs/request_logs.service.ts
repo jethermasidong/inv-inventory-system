@@ -52,8 +52,6 @@ export async function createRequestLogsItems(
         if (movement !== "IN" && movement !== "OUT") {
             throw new Error("Movement type must be IN or OUT");
         }
-
-        // 1. Update masterlist stock atomically (and prevent negative stock on OUT)
         const stockResult =
             movement === "OUT"
                 ? await client.query<{ id: number; quantity: number }>(
@@ -82,7 +80,6 @@ export async function createRequestLogsItems(
             throw new InsufficientStockError("Insufficient stock for OUT request");
         }
 
-        // 2. Insert the request log and return joined item + department names
         const result = await client.query<RequestLogsItems>(
             `WITH inserted AS (
                 INSERT INTO request_logs (
