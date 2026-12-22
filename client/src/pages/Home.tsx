@@ -43,22 +43,22 @@ export default function Home({ onSuccess }: LoginPageProps) {
 
           <section className="space-y-4 lg:col-span-7">
             <div className="rounded-2xl bg-white p-6 sm:p-8 -mt-25">
-                <div className="mb-6 flex flex-col items-center text-center">
-                    <img
-                        src="/logo.png"
-                        alt="Logo"
-                        className="mx-auto h-15 w-30 object-contain"
-                    />
-                    <h1 className="text-3xl font-semibold tracking-tight text-black sm:text-4xl">
-                        Inventory System
-                    </h1>
-                    <h1 className="mt-5 text-3xl font-semibold tracking-tight text-gray-600 sm:text-4xl">
-                        Sign in
-                    </h1>
-                    <p className="mt-1 text-sm text-gray-500 italic">
-                        Enter your valid credentials below.
-                    </p>
-                </div>
+              <div className="mb-6 flex flex-col items-center text-center">
+                <img
+                  src="/logo.png"
+                  alt="Logo"
+                  className="mx-auto h-15 w-30 object-contain"
+                />
+                <h1 className="text-3xl font-semibold tracking-tight text-black sm:text-4xl">
+                  Inventory System
+                </h1>
+                <h1 className="mt-5 text-3xl font-semibold tracking-tight text-gray-600 sm:text-4xl">
+                  Sign in
+                </h1>
+                <p className="mt-1 text-sm text-gray-500 italic">
+                  Enter your valid credentials below.
+                </p>
+              </div>
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>

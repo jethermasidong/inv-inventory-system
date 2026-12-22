@@ -7,14 +7,14 @@ import {
   ShoppingBag,
   Receipt
 } from 'lucide-react';
-import { clearToken } from '../api/http'; 
+import { clearToken } from '../api/http';
 
 const NAV_ITEMS = [
   { to: '/request-log', label: 'Request Logs', icon: ClipboardList },
   { to: '/masterlist', label: 'Masterlist', icon: Package },
   { to: '/departments', label: 'Departments', icon: Building2 },
-  { to: '/purchase-management', label: 'Purchasing', icon: ShoppingBag},
-  { to: '/accounting', label: 'Accounting', icon: Receipt}
+  { to: '/purchase-management', label: 'Purchasing', icon: ShoppingBag },
+  { to: '/accounting', label: 'Accounting', icon: Receipt }
 ];
 
 export function Sidebar() {
@@ -48,10 +48,9 @@ export function Sidebar() {
               title={label}
               aria-label={label}
               className={({ isActive }) =>
-                `group relative flex h-10 w-10 items-center justify-center rounded-xl transition ${
-                  isActive
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
+                `group relative flex h-10 w-10 items-center justify-center rounded-xl transition ${isActive
+                  ? 'bg-slate-900 text-white'
+                  : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
                 }`
               }
             >

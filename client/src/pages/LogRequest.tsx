@@ -247,8 +247,8 @@ export function RequestLogsPage() {
                 type="button"
                 onClick={() => setMovementFilter(type)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${movementFilter === type
-                    ? 'bg-slate-900 text-white'
-                    : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
+                  ? 'bg-slate-900 text-white'
+                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
                   }`}
               >
                 {type}
@@ -304,8 +304,8 @@ export function RequestLogsPage() {
                         <td className="px-4 py-3">
                           <span
                             className={`inline-flex rounded-full border px-2.5 py-0.5 font-mono text-xs font-medium ${isOut
-                                ? 'border-amber-200 bg-amber-50 text-amber-700'
-                                : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                              ? 'border-amber-200 bg-amber-50 text-amber-700'
+                              : 'border-emerald-200 bg-emerald-50 text-emerald-700'
                               }`}
                           >
                             {entry.movement_type}
