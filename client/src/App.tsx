@@ -6,6 +6,7 @@ import { RequestLogsPage } from './pages/LogRequest';
 import { DepartmentsPage } from './pages/Departments';
 import { PurchaseManagementPage } from './pages/PurchaseManagement';
 import { AccountingPage } from './pages/Accounting';
+import { DashboardPage } from './pages/Dashboard';
 
 function App() {
 
@@ -13,6 +14,7 @@ function App() {
     <Router>
       <Routes>
         <Route path='/' element={<Home />} />
+        <Route path='/dashboard' element={<DashboardPage />} />
         <Route path='/masterlist' element={<MasterlistPage />} />
         <Route path='/request-log' element={<RequestLogsPage />} />
         <Route path='/departments' element={<DepartmentsPage />} />

@@ -28,7 +28,7 @@ export default function Home({ onSuccess }: LoginPageProps) {
       setSignedInUser(res.user);
       setPassword('');
       onSuccess?.(res.user);
-      navigate('/request-log')
+      navigate('/dashboard')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to sign in');
     } finally {

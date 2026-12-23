@@ -5,11 +5,13 @@ import {
   Building2,
   LogOut,
   ShoppingBag,
-  Receipt
+  Receipt,
+  HomeIcon
 } from 'lucide-react';
 import { clearToken } from '../api/http';
 
 const NAV_ITEMS = [
+  { to: '/dashboard', label: 'Dashboard', icon: HomeIcon },
   { to: '/request-log', label: 'Request Logs', icon: ClipboardList },
   { to: '/masterlist', label: 'Masterlist', icon: Package },
   { to: '/departments', label: 'Departments', icon: Building2 },
@@ -26,12 +28,12 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 flex w-16 flex-col items-center justify-between border-r border-gray-400 bg-white py-6">
+    <aside className="fixed inset-y-0 left-0 z-40 flex w-16 flex-col items-center justify-between py-8 m-3">
       <div className="flex flex-col items-center gap-6">
         <NavLink
-          to="/request-log"
+          to="/dashboard"
           title="INV Inventory System"
-          className="flex h-10 w-10 items-center justify-center rounded-full p-1 border border-gray-200 bg-white transition"
+          className="flex h-10 w-10 items-center justify-center rounded-full p-1 transition border border-gray-300"
         >
           <img
             src="/logo.png"
@@ -48,9 +50,9 @@ export function Sidebar() {
               title={label}
               aria-label={label}
               className={({ isActive }) =>
-                `group relative flex h-10 w-10 items-center justify-center rounded-xl transition ${isActive
-                  ? 'bg-gray-100 text-black'
-                  : 'text-black hover:bg-gray-100 hover:text-black'
+                `group relative flex h-10 w-10 items-center justify-center rounded-full transition ${isActive
+                  ? 'bg-black text-white'
+                  : 'text-black hover:bg-black hover:text-white'
                 }`
               }
             >

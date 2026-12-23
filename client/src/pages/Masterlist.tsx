@@ -211,12 +211,12 @@ export function MasterlistPage() {
               setFormError('');
               setShowModal(true);
             }}
-            className="rounded-lg bg-black px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white hover:text-black border border-black"
+            className="rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-black transition border border-gray-300 hover:border-black"
           >
             + Add Item
           </button>
         </div>
-        <SummaryCard items={masterlistStats} className="mt-6" />;
+        <SummaryCard items={masterlistStats} className="mt-6" />
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <input

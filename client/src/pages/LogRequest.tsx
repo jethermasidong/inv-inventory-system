@@ -230,9 +230,9 @@ export function RequestLogsPage() {
           <button
             type="button"
             onClick={openModal}
-            className="rounded-lg border border-black bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white hover:text-black"
+            className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-black transition hover:border-black"
           >
-            + New Request Log
+            + New Log
           </button>
         </div>
 
@@ -244,7 +244,7 @@ export function RequestLogsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search item name, department, or movement..."
-            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-slate-900 sm:max-w-sm"
+            className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-slate-900 sm:max-w-sm"
           />
 
           <div className="flex items-center gap-1.5">
@@ -254,8 +254,8 @@ export function RequestLogsPage() {
                 type="button"
                 onClick={() => setMovementFilter(type)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${movementFilter === type
-                  ? 'bg-slate-900 text-white'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
+                  ? 'bg-white text-black border border-black'
+                  : 'border border-gray-200 bg-white text-black hover:border-black'
                   }`}
               >
                 {type}
@@ -274,7 +274,7 @@ export function RequestLogsPage() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium tracking-wider text-slate-500 uppercase">
+                <tr className="border-b border-gray-200 bg-gray-50 text-xs font-medium tracking-wider text-gray-500 uppercase">
                   <th className="px-4 py-3">Log ID</th>
                   <th className="px-4 py-3">Item</th>
                   <th className="px-4 py-3">Department</th>
@@ -282,10 +282,10 @@ export function RequestLogsPage() {
                   <th className="px-4 py-3 text-right">Quantity</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-gray-100">
                 {loading ? (
                   <tr>
-                    <td colSpan={5} className="px-4 py-10 text-center text-slate-500">
+                    <td colSpan={5} className="px-4 py-10 text-center text-gray-500">
                       Loading request logs...
                     </td>
                   </tr>
@@ -311,8 +311,8 @@ export function RequestLogsPage() {
                         <td className="px-4 py-3">
                           <span
                             className={`inline-flex rounded-full border px-2.5 py-0.5 font-mono text-xs font-medium ${isOut
-                              ? 'border-amber-200 bg-amber-50 text-amber-700'
-                              : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                              ? 'border-red-200 bg-red-50 text-red-700'
+                              : 'border-green-200 bg-green-50 text-green-700'
                               }`}
                           >
                             {entry.movement_type}

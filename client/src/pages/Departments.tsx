@@ -91,7 +91,7 @@ export function DepartmentsPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-lg border border-black bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-white hover:text-black disabled:opacity-60"
+            className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-black hover:border-black disabled:opacity-60"
           >
             {submitting ? 'Saving...' : 'Add Department'}
           </button>
@@ -103,10 +103,10 @@ export function DepartmentsPage() {
           </div>
         )}
 
-        <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="mt-6 overflow-hidden rounded-xl border border-gray-200 bg-white">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+              <tr className="border-b border-gray-200 bg-gray-50 text-xs uppercase text-gray-500">
                 <th className="px-4 py-3">ID</th>
                 <th className="px-4 py-3">Department</th>
               </tr>

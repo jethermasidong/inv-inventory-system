@@ -280,8 +280,8 @@ export function AccountingPage() {
                                 type="button"
                                 onClick={() => setTab(key)}
                                 className={`rounded-md px-3.5 py-1.5 font-medium capitalize transition ${tab === key
-                                    ? 'bg-black text-white'
-                                    : 'text-slate-600 hover:text-black'
+                                    ? ' text-black border border-black'
+                                    : 'text-gray-600 hover:text-black'
                                     }`}
                             >
                                 {key}
@@ -454,7 +454,7 @@ export function AccountingPage() {
                             </div>
                             <button
                                 type="submit"
-                                className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+                                className="rounded-lg bg-white px-4 py-2 text-sm font-medium text-black border border-gray-300 hover:border-black"
                             >
                                 + Save Receipt
                             </button>
@@ -586,7 +586,7 @@ export function AccountingPage() {
                             />
                             <button
                                 type="submit"
-                                className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+                                className="rounded-lg bg-white px-4 py-2 text-sm font-medium text-black border border-gray-300 hover:border-black"
                             >
                                 + Issue Voucher
                             </button>

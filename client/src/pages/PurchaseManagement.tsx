@@ -292,7 +292,7 @@ export function PurchaseManagementPage() {
                                 key={key}
                                 type="button"
                                 onClick={() => setTab(key)}
-                                className={`rounded-md px-3.5 py-1.5 font-medium capitalize transition ${tab === key ? 'bg-black text-white' : 'text-slate-600 hover:text-black'
+                                className={`rounded-md px-3.5 py-1.5 font-medium capitalize transition ${tab === key ? 'border border-black text-black' : 'text-gray-600 hover:text-black'
                                     }`}
                             >
                                 {key}
@@ -371,7 +371,7 @@ export function PurchaseManagementPage() {
                             />
                             <button
                                 type="submit"
-                                className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+                                className="rounded-lg bg-white border border-gray-300 hover:border-black px-4 py-2 text-sm font-medium text-black"
                             >
                                 + Create PO
                             </button>
@@ -493,7 +493,7 @@ export function PurchaseManagementPage() {
                             />
                             <button
                                 type="submit"
-                                className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+                                className="rounded-lg bg-white px-4 py-2 text-sm font-medium text-black border border-gray-300 hover:border-black"
                             >
                                 + Submit Request
                             </button>
@@ -605,7 +605,7 @@ export function PurchaseManagementPage() {
                             />
                             <button
                                 type="submit"
-                                className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+                                className="rounded-lg bg-white px-4 py-2 text-sm font-medium text-black border border-gray-300 hover:border-black"
                             >
                                 + Add Supplier
                             </button>
