@@ -10,20 +10,25 @@ import {
     updatePurchaseOrderStatusHandler,
     updatePurchaseRequestStatusHandler,
 } from "./purchase_management.controller.js";
+import { requireApiKey } from "../../middleware/auth.js";
 
-export async function purchaseManagementRoutes(app: FastifyInstance) {
-    app.get("/purchase-management/suppliers", getSuppliersHandler);
-    app.post("/purchase-management/suppliers", createSupplierHandler);
+export async function purchaseManagementRoutes(fastify: FastifyInstance) {
+    
+    fastify.addHook('preHandler', fastify.authenticate);
+    fastify.addHook("onRequest", requireApiKey);
+    
+    fastify.get("/purchase-management/suppliers", getSuppliersHandler);
+    fastify.post("/purchase-management/suppliers", createSupplierHandler);
 
-    app.get("/purchase-management/requests", getPurchaseRequestsHandler);
-    app.post("/purchase-management/requests", createPurchaseRequestHandler);
-    app.patch("/purchase-management/requests/:id/status", updatePurchaseRequestStatusHandler);
-    app.post(
+    fastify.get("/purchase-management/requests", getPurchaseRequestsHandler);
+    fastify.post("/purchase-management/requests", createPurchaseRequestHandler);
+    fastify.patch("/purchase-management/requests/:id/status", updatePurchaseRequestStatusHandler);
+    fastify.post(
         "/purchase-management/requests/:id/convert-to-po",
         convertRequestToOrderHandler
     );
 
-    app.get("/purchase-management/orders", getPurchaseOrdersHandler);
-    app.post("/purchase-management/orders", createPurchaseOrderHandler);
-    app.patch("/purchase-management/orders/:id/status", updatePurchaseOrderStatusHandler);
+    fastify.get("/purchase-management/orders", getPurchaseOrdersHandler);
+    fastify.post("/purchase-management/orders", createPurchaseOrderHandler);
+    fastify.patch("/purchase-management/orders/:id/status", updatePurchaseOrderStatusHandler);
 }
