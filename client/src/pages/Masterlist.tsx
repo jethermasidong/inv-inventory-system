@@ -373,6 +373,7 @@ export function MasterlistPage() {
                   type="text"
                   required
                   value={form.item_name}
+                  maxLength={128}
                   onChange={(e) =>
                     setForm({ ...form, item_name: e.target.value })
                   }
@@ -389,6 +390,7 @@ export function MasterlistPage() {
                     type="text"
                     required
                     value={form.unit}
+                    maxLength={6}
                     onChange={(e) => setForm({ ...form, unit: e.target.value })}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-900"
                   />

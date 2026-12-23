@@ -304,6 +304,7 @@ export function AccountingPage() {
                                 onChange={(e) =>
                                     setReceiptForm({ ...receiptForm, receipt_number: e.target.value })
                                 }
+                                maxLength={64}
                                 placeholder="OR / Invoice #"
                                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                                 required
@@ -383,6 +384,7 @@ export function AccountingPage() {
                                             onChange={(e) =>
                                                 updateLineItem(idx, 'description', e.target.value)
                                             }
+                                            maxLength={64}
                                             placeholder="Item description"
                                             className="rounded-lg border border-slate-300 px-3 py-2 text-sm sm:col-span-5"
                                             required

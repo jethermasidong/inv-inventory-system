@@ -84,6 +84,7 @@ export function DepartmentsPage() {
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
+            maxLength={128}
             placeholder="Department name"
             required
             className="flex-1 rounded-lg border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-slate-900"

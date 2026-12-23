@@ -488,6 +488,7 @@ export function PurchaseManagementPage() {
                                 onChange={(e) =>
                                     setRequestForm({ ...requestForm, reason: e.target.value })
                                 }
+                                maxLength={64}
                                 placeholder="Reason / note"
                                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                             />
@@ -571,6 +572,7 @@ export function PurchaseManagementPage() {
                                 onChange={(e) =>
                                     setSupplierForm({ ...supplierForm, name: e.target.value })
                                 }
+                                maxLength={64}
                                 placeholder="Supplier name"
                                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                                 required
@@ -581,6 +583,7 @@ export function PurchaseManagementPage() {
                                 onChange={(e) =>
                                     setSupplierForm({ ...supplierForm, contact_person: e.target.value })
                                 }
+                                maxLength={64}
                                 placeholder="Contact person"
                                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                             />
@@ -590,6 +593,7 @@ export function PurchaseManagementPage() {
                                 onChange={(e) =>
                                     setSupplierForm({ ...supplierForm, email: e.target.value })
                                 }
+                                maxLength={64}
                                 placeholder="Email"
                                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                             />
