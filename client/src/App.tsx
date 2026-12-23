@@ -7,19 +7,20 @@ import { DepartmentsPage } from './pages/Departments';
 import { PurchaseManagementPage } from './pages/PurchaseManagement';
 import { AccountingPage } from './pages/Accounting';
 import { DashboardPage } from './pages/Dashboard';
+import { ProtectedRoute } from './components/ProtectedRoute';
 
 function App() {
 
   return (
     <Router>
       <Routes>
-        <Route path='/' element={<Home />} />
-        <Route path='/dashboard' element={<DashboardPage />} />
-        <Route path='/masterlist' element={<MasterlistPage />} />
-        <Route path='/request-log' element={<RequestLogsPage />} />
-        <Route path='/departments' element={<DepartmentsPage />} />
-        <Route path='/purchase-management' element={<PurchaseManagementPage />} /> 
-        <Route path='/accounting' element={<AccountingPage />} />
+        <Route path='/login' element={<Home />} />
+        <Route path='/dashboard' element={ <ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+        <Route path='/masterlist' element={ <ProtectedRoute><MasterlistPage /></ProtectedRoute>} />
+        <Route path='/request-log' element={ <ProtectedRoute><RequestLogsPage /></ProtectedRoute>} />
+        <Route path='/departments' element={ <ProtectedRoute><DepartmentsPage /></ProtectedRoute>} />
+        <Route path='/purchase-management' element={ <ProtectedRoute><PurchaseManagementPage /></ProtectedRoute>} /> 
+        <Route path='/accounting' element={ <ProtectedRoute><AccountingPage /></ProtectedRoute>} />
       </Routes>
     </Router>
   )
