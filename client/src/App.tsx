@@ -14,7 +14,7 @@ function App() {
   return (
     <Router>
       <Routes>
-        <Route path='/login' element={<Home />} />
+        <Route path='/' element={<Home />} />
         <Route path='/dashboard' element={ <ProtectedRoute><DashboardPage /></ProtectedRoute>} />
         <Route path='/masterlist' element={ <ProtectedRoute><MasterlistPage /></ProtectedRoute>} />
         <Route path='/request-log' element={ <ProtectedRoute><RequestLogsPage /></ProtectedRoute>} />
